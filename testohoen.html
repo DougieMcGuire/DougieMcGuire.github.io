@@ -1,0 +1,282 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bounley | Safari Detection Lab</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: #07111f;
+  color: white;
+  font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+  padding: 28px 20px;
+}
+
+.container {
+  max-width: 650px;
+  margin: auto;
+}
+
+.header {
+  margin-bottom: 30px;
+}
+
+.logo {
+  width: 48px;
+  height: 48px;
+  border: 2px solid #258bff;
+  border-radius: 15px;
+  display: grid;
+  place-items: center;
+  color: #258bff;
+  font-size: 28px;
+  font-weight: 900;
+}
+
+h1 {
+  font-size: 29px;
+  margin: 20px 0 8px;
+}
+
+.subtitle {
+  color: #8998aa;
+  font-size: 14px;
+}
+
+.status {
+  background: #10233a;
+  border: 1px solid #1d4268;
+  padding: 20px;
+  border-radius: 16px;
+  margin-bottom: 15px;
+}
+
+.status-label {
+  color: #91a9c4;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+#status {
+  font-size: 19px;
+  font-weight: 700;
+  margin-top: 10px;
+  color: #42a5ff;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.metric {
+  background: #111f30;
+  padding: 18px;
+  border-radius: 14px;
+  border: 1px solid #20344a;
+}
+
+.metric span {
+  color: #8c9bad;
+  font-size: 12px;
+}
+
+.metric strong {
+  display: block;
+  font-size: 28px;
+  margin-top: 8px;
+}
+
+.panel {
+  background: #111f30;
+  border: 1px solid #20344a;
+  border-radius: 16px;
+  padding: 18px;
+}
+
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+}
+
+button {
+  background: #2188f7;
+  color: white;
+  border: 0;
+  padding: 10px 15px;
+  border-radius: 9px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+#logs {
+  height: 300px;
+  overflow-y: auto;
+  font-family: monospace;
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.event {
+  border-bottom: 1px solid #20344a;
+  padding: 7px 0;
+  overflow-wrap: anywhere;
+}
+
+.event small {
+  color: #71869d;
+}
+
+.note {
+  color: #8091a4;
+  font-size: 12px;
+  line-height: 1.6;
+  margin-top: 20px;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+  <div class="header">
+    <div class="logo">S</div>
+    <h1>Safari Detection Lab</h1>
+    <div class="subtitle">Bounley browser interaction experiment</div>
+  </div>
+
+  <div class="status">
+    <div class="status-label">Current browser state</div>
+    <div id="status">Monitoring active</div>
+  </div>
+
+  <div class="grid">
+    <div class="metric">
+      <span>Window blur</span>
+      <strong id="blurCount">0</strong>
+    </div>
+    <div class="metric">
+      <span>Window focus</span>
+      <strong id="focusCount">0</strong>
+    </div>
+    <div class="metric">
+      <span>Hidden events</span>
+      <strong id="hiddenCount">0</strong>
+    </div>
+    <div class="metric">
+      <span>Visible events</span>
+      <strong id="visibleCount">0</strong>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header">
+      <strong>Live event log</strong>
+      <button onclick="clearLogs()">Clear</button>
+    </div>
+    <div id="logs"></div>
+  </div>
+
+  <div class="note">
+    This page monitors browser events exposed to JavaScript.
+    It cannot directly detect Safari's three-dot button or
+    identify which native menu was opened.
+  </div>
+
+</div>
+
+<script>
+const counts = {
+  blur: 0,
+  focus: 0,
+  hidden: 0,
+  visible: 0
+};
+
+const logs = document.getElementById("logs");
+const status = document.getElementById("status");
+
+function record(name, detail = "") {
+  const time = new Date().toLocaleTimeString();
+
+  const item = document.createElement("div");
+  item.className = "event";
+
+  const label = document.createElement("div");
+  label.textContent = name + (detail ? " — " + detail : "");
+
+  const timestamp = document.createElement("small");
+  timestamp.textContent = time;
+
+  item.append(label, timestamp);
+  logs.prepend(item);
+
+  status.textContent = name;
+
+  console.log("[Safari Lab]", name, detail);
+}
+
+window.addEventListener("blur", () => {
+  counts.blur++;
+  document.getElementById("blurCount").textContent = counts.blur;
+  record("WINDOW BLUR");
+});
+
+window.addEventListener("focus", () => {
+  counts.focus++;
+  document.getElementById("focusCount").textContent = counts.focus;
+  record("WINDOW FOCUS");
+});
+
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) {
+    counts.hidden++;
+    document.getElementById("hiddenCount").textContent = counts.hidden;
+    record("PAGE HIDDEN");
+  } else {
+    counts.visible++;
+    document.getElementById("visibleCount").textContent = counts.visible;
+    record("PAGE VISIBLE");
+  }
+});
+
+window.addEventListener("pagehide", () => {
+  record("PAGE HIDE");
+});
+
+window.addEventListener("pageshow", () => {
+  record("PAGE SHOW");
+});
+
+function clearLogs() {
+  logs.innerHTML = "";
+
+  Object.keys(counts).forEach(key => {
+    counts[key] = 0;
+  });
+
+  ["blur", "focus", "hidden", "visible"].forEach(key => {
+    document.getElementById(key + "Count").textContent = "0";
+  });
+
+  record("LOGS CLEARED");
+}
+
+record("DETECTOR INITIALIZED");
+</script>
+
+</body>
+</html>
